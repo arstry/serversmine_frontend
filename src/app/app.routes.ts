@@ -12,5 +12,10 @@ export const routes: Routes = [
     title: 'Servidor',
     loadComponent: () => import('./components/server-detail/server-detail').then((m) => m.ServerDetail),
   },
+  {
+    path: 'servers/:name/addons',
+    title: 'Plugins e mods',
+    loadComponent: () => import('./components/addon-manager/addon-manager').then((m) => m.AddonManager),
+  },
   { path: '**', redirectTo: '' },
 ];

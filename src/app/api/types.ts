@@ -22,3 +22,17 @@ export interface DifficultyResult {
 export type Action = 'start' | 'stop' | 'restart' | 'rebuild';
 export type PropertiesFile = 'server' | 'world';
 export type Difficulty = 'peaceful' | 'easy' | 'normal' | 'hard';
+
+/** A plugin (Paper) or mod (Fabric) file in the server's data volume. */
+export interface Addon {
+  name: string;
+  size: number;
+  /** ISO-8601 instant. */
+  modified: string;
+}
+
+export interface AddonList {
+  /** "plugins" or "mods": where the server loads them from. */
+  folder: string;
+  files: Addon[];
+}

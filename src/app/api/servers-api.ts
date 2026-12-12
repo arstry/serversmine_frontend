@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   Action,
+  Addon,
+  AddonList,
   Difficulty,
   DifficultyResult,
   PropertiesFile,
@@ -58,6 +60,31 @@ export class ServersApi {
   difficulty(name: string, difficulty: Difficulty): Observable<DifficultyResult> {
     return this.http.put<DifficultyResult>(`${this.base}/${name}/difficulty`, { difficulty });
   }
+
+  addons(name: string): Observable<AddonList> {
+    return this.http.get<AddonList>(`${this.base}/${name}/addons`);
+  }
+
+  addAddon(name: string, file: File): Observable<Addon> {
+    return this.http.post<Addon>(`${this.base}/${name}/addons`, upload(file));
+  }
+
+  replaceAddon(name: string, current: string, file: File): Observable<Addon> {
+    return this.http.put<Addon>(
+      `${this.base}/${name}/addons/${encodeURIComponent(current)}`,
+      upload(file),
+    );
+  }
+
+  deleteAddon(name: string, file: string): Observable<AddonList> {
+    return this.http.delete<AddonList>(`${this.base}/${name}/addons/${encodeURIComponent(file)}`);
+  }
+}
+
+function upload(file: File): FormData {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  return form;
 }
 
 /** The reason the backend gave (problem detail), or the HTTP error itself. */

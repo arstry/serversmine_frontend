@@ -33,6 +33,10 @@
             [running]="status.value()?.state === 'running'"
             (statusChange)="status.set($event)"
           />
+          <a tuiButton size="s" appearance="secondary" iconStart="@tui.package" class="self-start"
+             [routerLink]="['/servers', name(), 'addons']">
+            Plugins e mods
+          </a>
           <div class="flex flex-col gap-2">
             <h3 tuiTitle>Dificuldade</h3>
             <app-difficulty-picker [name]="name()" />
