@@ -1,0 +1,50 @@
+<div class="title-line">
+  <h2>{{ title() }}</h2>
+  <span class="mono folder">{{ folderLabel() }}</span>
+  <span class="when"
+    ><tui-icon icon="@tui.history" />Mudanças valem no próximo início do servidor</span
+  >
+</div>
+
+<app-drop-zone (files)="add($event)" />
+
+@if (picks().length) {
+  <app-upload-picks
+    [picks]="picks()"
+    [uploading]="uploading()"
+    (send)="send()"
+    (clear)="clear()"
+    (remove)="removePick($event)"
+    (replace)="replacePick($event)"
+  />
+}
+
+@if (addons.isLoading() && !addons.hasValue()) {
+  <app-loading text="Lendo a pasta…" />
+}
+@if (failure(); as failure) {
+  <app-error-box
+    title="Não foi possível listar os arquivos"
+    [detail]="failure"
+    [retryable]="true"
+    (retry)="addons.reload()"
+  />
+}
+@if (addons.hasValue()) {
+  @if (files().length === 0) {
+    <app-empty-state
+      icon="@tui.puzzle"
+      [title]="'A pasta ' + folder() + '/ está vazia'"
+      text="Envie arquivos .jar pela área acima."
+    />
+  } @else {
+    <app-addon-table
+      [files]="files()"
+      [fresh]="fresh()"
+      [disabled]="uploading()"
+      (replace)="chooseReplacement($event)"
+      (delete)="askDelete($event)"
+    />
+  }
+}
+<input #replacer type="file" hidden [accept]="accept" (change)="replacementChosen($event)" />

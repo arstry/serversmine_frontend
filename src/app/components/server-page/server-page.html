@@ -1,0 +1,51 @@
+@if (notFound()) {
+  <div class="not-found">
+    <tui-icon icon="@tui.compass" />
+    <h1>Servidor “{{ name() }}” não encontrado</h1>
+    <p>O backend respondeu:</p>
+    <code class="mono">{{ notFoundDetail() }}</code>
+    <div class="links">
+      @for (other of others(); track other) {
+        <a class="btn btn-primary" [routerLink]="['/servers', other, 'logs']"
+          ><tui-icon icon="@tui.arrow-left" />Ir para {{ other }}</a
+        >
+      }
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <app-loading text="Carregando servidor…" />
+}
+
+@if (failure(); as failure) {
+  <app-error-box
+    class="failure"
+    title="Não foi possível ler o estado do servidor"
+    [detail]="failure"
+    [retryable]="true"
+    (retry)="detail.reload()"
+  />
+}
+
+@if (known() && !notFound()) {
+  <app-server-header [name]="name()" />
+  <app-server-tabs [name]="name()" [current]="current()" />
+  @switch (current()) {
+    @case ('players') {
+      <app-players-tab [name]="name()" />
+    }
+    @case ('logs') {
+      <app-logs-tab [name]="name()" />
+    }
+    @case ('config') {
+      <app-config-tab [name]="name()" />
+    }
+    @case ('properties') {
+      <app-properties-tab [name]="name()" />
+    }
+    @case ('addons') {
+      <app-addons-tab [name]="name()" />
+    }
+  }
+}

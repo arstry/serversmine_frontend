@@ -1,0 +1,46 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.head .eyebrow {
+  margin-right: auto;
+}
+.idle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.idle > tui-icon {
+  font-size: 20px;
+  color: var(--color-neutral-500);
+}
+.idle .title {
+  font-size: 14px;
+}
+.muted {
+  font-size: 13px;
+}
+.count {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.max {
+  font-size: 16px;
+  color: var(--color-neutral-400);
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.names .tag {
+  gap: 6px;
+  font-size: 12px;
+}
+app-loading {
+  padding: 0;
+}

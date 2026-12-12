@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.about {
+  gap: 3px;
+  margin-right: auto;
+}
+.names {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.title {
+  font-size: 15px;
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-accent-300);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 16px 16px;
+}
+.refused {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-900);
+  box-shadow: 0 0 0 1px var(--color-accent-700);
+  font-size: 13px;
+}
+.refused > tui-icon {
+  margin-top: 2px;
+  color: var(--color-accent-200);
+}
+.refused .mono {
+  font-size: 12px;
+  color: var(--color-accent-200);
+  overflow-wrap: anywhere;
+}
+.filter {
+  max-width: 320px;
+  margin: 4px 0;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(110px, 250px) minmax(0, 1fr) 32px;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0;
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.dot.off {
+  background: transparent;
+}
+.name {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--color-neutral-300);
+}
+.name.changed {
+  color: var(--color-accent-200);
+}
+.small-tag {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+.row .input,
+.add-row .input {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.row .input.changed {
+  border-color: var(--color-accent-600);
+}
+.reset {
+  width: 32px;
+  height: 32px;
+}
+.reset tui-icon {
+  font-size: 15px;
+}
+.none {
+  font-size: 13px;
+  padding: 6px 0;
+}
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 12px;
+  background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-divider) 48px,
+      var(--color-divider) calc(100% - 48px),
+      transparent
+    )
+    no-repeat top / 100% 1px;
+}
+.add-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 250px) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.add-error {
+  font-size: 12px;
+  color: var(--color-accent-200);
+}

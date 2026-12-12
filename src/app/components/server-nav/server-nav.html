@@ -1,0 +1,63 @@
+<a
+  routerLink="/"
+  class="brand"
+  [attr.aria-current]="home() ? 'page' : null"
+  title="Visão geral de recursos"
+>
+  <tui-icon icon="@tui.box" />
+  <span>Painel Minecraft</span>
+</a>
+
+<div class="servers">
+  <div class="heading">
+    <span class="eyebrow">Servidores</span>
+    <button
+      class="btn btn-ghost btn-icon small"
+      type="button"
+      title="Atualizar estado"
+      aria-label="Atualizar estado"
+      [disabled]="store.loading()"
+      (click)="store.refresh()"
+    >
+      <tui-icon icon="@tui.refresh-cw" [class.spin]="store.loading()" />
+    </button>
+  </div>
+
+  @if (firstLoad()) {
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  }
+  @if (error(); as error) {
+    <div class="error">
+      <span class="what"
+        ><tui-icon icon="@tui.circle-alert" />Não foi possível listar os servidores</span
+      >
+      <span class="mono why">{{ error }}</span>
+    </div>
+  }
+
+  @for (item of items(); track item.name) {
+    <a
+      class="server"
+      [routerLink]="item.link"
+      [class.current]="item.current"
+      [attr.aria-current]="item.current ? 'page' : null"
+    >
+      <tui-icon [icon]="item.icon" [class.spin]="item.spin" [style.color]="item.color" />
+      <span class="name">{{ item.name }}</span>
+      <span></span>
+      <span class="state" [title]="item.desc">{{ item.label }} · {{ item.desc }}</span>
+      @if (item.cpu) {
+        <span></span>
+        <span class="usage num" title="Uso de CPU da máquina e memória usada">
+          <span><tui-icon icon="@tui.cpu" />{{ item.cpu }}</span>
+          <span><tui-icon icon="@tui.memory-stick" />{{ item.memory }}</span>
+        </span>
+      }
+    </a>
+  }
+
+  @if (readAt(); as readAt) {
+    <span class="read-at">{{ readAt }}</span>
+  }
+</div>

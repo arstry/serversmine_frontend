@@ -1,0 +1,18 @@
+.title-line {
+  gap: 4px 14px;
+}
+h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.folder {
+  font-size: 13px;
+  color: var(--color-neutral-400);
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-accent-300);
+}

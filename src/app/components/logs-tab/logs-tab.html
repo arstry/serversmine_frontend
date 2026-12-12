@@ -1,0 +1,50 @@
+<div class="controls">
+  <label>
+    Últimas
+    <input
+      class="input"
+      type="number"
+      min="1"
+      max="5000"
+      aria-label="Quantidade de linhas"
+      [value]="tailInput()"
+      (input)="tailInput.set($any($event.target).value); tailError.set(null)"
+      (keydown.enter)="reload()"
+    />
+    linhas
+  </label>
+  <button class="btn btn-secondary" type="button" [disabled]="logs.isLoading()" (click)="reload()">
+    <tui-icon
+      [icon]="logs.isLoading() ? '@tui.loader-circle' : '@tui.rotate-cw'"
+      [class.spin]="logs.isLoading()"
+    />Recarregar
+  </button>
+  <span class="hint">{{ meta() }}</span>
+</div>
+@if (tailError(); as error) {
+  <span class="tail-error"><tui-icon icon="@tui.circle-alert" />{{ error }}</span>
+}
+
+@if (logs.isLoading() && !logs.hasValue()) {
+  <app-loading text="Lendo o console…" />
+}
+@if (failure(); as failure) {
+  <app-error-box title="Não foi possível ler os logs" [detail]="failure" />
+}
+@if (logs.hasValue()) {
+  @if (logs.value().length === 0) {
+    <app-empty-state
+      icon="@tui.square-terminal"
+      title="Nenhuma linha no console"
+      [text]="emptyText()"
+    />
+  } @else {
+    <pre
+      #console
+      class="mono"
+      tabindex="0"
+      aria-label="Console do servidor"
+      [class.stale]="logs.isLoading()"
+      >{{ text() }}</pre>
+  }
+}

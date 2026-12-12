@@ -1,0 +1,55 @@
+<div class="head">
+  <span class="eyebrow">Online agora</span>
+  <span class="hint">{{ meta() }}</span>
+  @if (running()) {
+    <button
+      class="btn btn-ghost btn-icon small"
+      type="button"
+      title="Atualizar players online"
+      aria-label="Atualizar players online"
+      [disabled]="loading()"
+      (click)="refresh.emit()"
+    >
+      <tui-icon icon="@tui.refresh-cw" [class.spin]="loading()" />
+    </button>
+  }
+</div>
+
+@if (!running()) {
+  <div class="idle">
+    <tui-icon icon="@tui.power" />
+    <div class="stack">
+      <span class="title">{{ idleTitle() }}</span>
+      <span class="muted"
+        >Ninguém pode estar online com o servidor fora do ar. O histórico abaixo continua
+        disponível.</span
+      >
+    </div>
+  </div>
+}
+@if (firstLoad()) {
+  <app-loading text="Consultando o servidor…" />
+}
+@if (failure(); as failure) {
+  <app-error-box
+    title="Não foi possível consultar quem está online"
+    [detail]="failure"
+    [inline]="true"
+  />
+}
+@if (data(); as data) {
+  <div class="count">
+    <span class="big">{{ data.online }}</span><span class="max">/ {{ data.max }}</span>
+  </div>
+  @if (data.online === 0) {
+    <span class="muted">Ninguém online agora.</span>
+  }
+  <div class="names">
+    @for (name of data.names; track name) {
+      <span class="tag tag-neutral"><span class="dot"></span>{{ name }}</span>
+    }
+    @if (data.hidden > 0) {
+      <span class="tag tag-outline">e mais {{ data.hidden }}</span>
+    }
+  </div>
+}

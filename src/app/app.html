@@ -1,3 +1,8 @@
 <tui-root>
-  <router-outlet />
+  <div class="shell">
+    <aside><app-server-nav /></aside>
+    <main><router-outlet /></main>
+  </div>
+  <app-confirm-dialog />
+  <app-toast-stack />
 </tui-root>

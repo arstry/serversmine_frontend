@@ -1,0 +1,42 @@
+.dialog-backdrop {
+  z-index: 50;
+}
+.dialog-title {
+  overflow-wrap: anywhere;
+}
+.dialog-body {
+  text-wrap: pretty;
+}
+.swap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: 13px;
+}
+.swap .mono {
+  overflow-wrap: anywhere;
+}
+.swap .label {
+  font-size: 12px;
+  color: var(--color-neutral-400);
+}
+.swap .to {
+  color: var(--color-accent-300);
+}
+.note-line {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: var(--color-accent-300);
+  text-wrap: pretty;
+}
+.note-line tui-icon {
+  flex: none;
+  margin-top: 1px;
+  font-size: 14px;
+}

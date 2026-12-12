@@ -1,0 +1,52 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th>Player</th>
+      <th>UUID</th>
+      <th class="last">Último acesso</th>
+      <th class="time">Tempo de jogo</th>
+      <th class="toggle"><span class="sr-only">Estatísticas</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.player.uuid) {
+      <tr class="player" (click)="toggle(row.player.uuid)">
+        <td>
+          <div class="who">
+            <span
+              class="presence"
+              [class.on]="row.online"
+              [title]="row.online ? 'Online agora' : ''"
+            ></span>
+            <span class="name">{{ row.name }}</span>
+            @for (badge of row.badges; track badge.label) {
+              <span class="tag badge" [class]="badge.cls"
+                ><tui-icon [icon]="badge.icon" />{{ badge.label }}</span
+              >
+            }
+          </div>
+        </td>
+        <td class="mono uuid">{{ row.player.uuid }}</td>
+        <td class="when" [class.faint]="!row.player.lastSeen">{{ row.last }}</td>
+        <td class="when num">{{ row.time }}</td>
+        <td>
+          <button
+            class="btn btn-ghost btn-icon small"
+            type="button"
+            [attr.aria-expanded]="row.isOpen"
+            [attr.aria-label]="(row.isOpen ? 'Ocultar' : 'Ver') + ' estatísticas de ' + row.name"
+            [title]="(row.isOpen ? 'Ocultar' : 'Ver') + ' estatísticas de ' + row.name"
+            (click)="$event.stopPropagation(); toggle(row.player.uuid)"
+          >
+            <tui-icon [icon]="row.isOpen ? '@tui.chevron-up' : '@tui.chevron-down'" />
+          </button>
+        </td>
+      </tr>
+      @if (row.isOpen) {
+        <tr class="details">
+          <td colspan="5"><app-player-stats [server]="server()" [player]="row.player" /></td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

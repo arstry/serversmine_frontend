@@ -1,0 +1,22 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  background:
+    radial-gradient(1200px 600px at 0% 0%, var(--color-accent-900), transparent 60%),
+    var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+aside {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 22px 14px;
+}
+main {
+  flex: 999 1 560px;
+  min-width: 0;
+  max-width: 1140px;
+  padding: 26px 28px 72px;
+}

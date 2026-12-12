@@ -1,0 +1,49 @@
+<header>
+  <div class="stack title">
+    <h1>Recursos</h1>
+    <span class="muted">Uso da máquina inteira, independente dos servidores estarem rodando.</span>
+  </div>
+  <span class="status">
+    <tui-icon
+      [icon]="metrics.paused() ? '@tui.pause' : '@tui.circle-filled'"
+      [style.color]="metrics.paused() ? 'var(--color-neutral-400)' : 'var(--color-accent)'"
+    />{{ status() }}
+  </span>
+  <button
+    class="btn btn-secondary"
+    type="button"
+    [attr.aria-pressed]="metrics.paused()"
+    (click)="metrics.togglePause()"
+  >
+    <tui-icon [icon]="metrics.paused() ? '@tui.play' : '@tui.pause'" />{{
+      metrics.paused() ? 'Retomar' : 'Pausar'
+    }}
+  </button>
+</header>
+
+<section>
+  @if (error(); as error) {
+    <app-alert
+      title="A última leitura falhou — tentando de novo na próxima atualização"
+      [detail]="error"
+    />
+  }
+  @if (firstLoad()) {
+    <app-loading text="Lendo métricas da máquina…" />
+  }
+  @if (metrics.host(); as host) {
+    <div class="wide">
+      <app-cpu-card [cpu]="host.cpu" [history]="cpuHistory()" [historyLabel]="historyLabel()" />
+      <app-memory-card
+        [memory]="host.memory"
+        [history]="memoryHistory()"
+        [historyLabel]="historyLabel()"
+      />
+    </div>
+    <div class="narrow">
+      <app-counter-card label="Threads" [value]="threads()" hint="Processos e threads somados" />
+      <app-traffic-card label="Rede" [rows]="network()" hint="Desde o boot da máquina" />
+      <app-traffic-card label="Disco" [rows]="disk()" hint="Desde o boot da máquina" />
+    </div>
+  }
+</section>

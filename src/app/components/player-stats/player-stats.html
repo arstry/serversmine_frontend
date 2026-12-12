@@ -1,52 +1,40 @@
-<section class="flex flex-col gap-4">
-  <p class="text-sm opacity-70">UUID {{ player().uuid }}</p>
-
-  @if (player().ban; as ban) {
-    <p class="text-sm">
-      Banido por {{ ban.source || '—' }} em {{ ban.created || '—' }}:
-      {{ ban.reason || 'sem motivo' }}.
-      Validade: {{ !ban.expires || ban.expires === 'forever' ? 'permanente' : ban.expires }}.
-    </p>
-  }
-
-  @if (player().highlights; as stats) {
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <app-metric-tile label="Tempo de jogo" [value]="duration(stats.playTimeSeconds)" />
-      <app-metric-tile label="Mortes" [value]="count(stats.deaths)" />
-      <app-metric-tile label="Mobs mortos" [value]="count(stats.mobKills)" />
-      <app-metric-tile label="Players mortos" [value]="count(stats.playerKills)" />
-      <app-metric-tile label="Distância percorrida" [value]="distance(stats.distanceCm)" />
-      <app-metric-tile label="Blocos minerados" [value]="count(stats.blocksMined)" />
-      <app-metric-tile label="Itens criados" [value]="count(stats.itemsCrafted)" />
-    </div>
-
-    @if (!showAll()) {
-      <button tuiButton size="s" appearance="secondary" type="button" class="self-start" (click)="showAll.set(true)">
-        Ver todas as estatísticas
-      </button>
-    } @else {
-      <tui-loader [loading]="all.isLoading()">
-        @if (all.error(); as error) {
-          <p class="text-sm">{{ errorMessage(error) }}</p>
-        }
-        @if (all.value(); as categories) {
-          <div class="grid gap-4 md:grid-cols-2">
-            @for (category of entries(categories); track category[0]) {
-              <div>
-                <h4 class="font-semibold capitalize">{{ statName(category[0]) }}</h4>
-                <dl class="grid grid-cols-[1fr_auto] gap-x-4 text-sm">
-                  @for (stat of entries(category[1]); track stat[0]) {
-                    <dt class="opacity-70">{{ statName(stat[0]) }}</dt>
-                    <dd class="text-right">{{ count(stat[1]) }}</dd>
-                  }
-                </dl>
-              </div>
-            }
-          </div>
-        }
-      </tui-loader>
+@if (stats.isLoading() && !stats.hasValue()) {
+  <app-loading text="Lendo estatísticas do mundo…" />
+}
+@if (failure(); as failure) {
+  <app-error-box title="Não foi possível ler as estatísticas" [detail]="failure" [inline]="true" />
+}
+@if (stats.hasValue()) {
+  <div class="highlights">
+    @for (item of highlights(); track item.label) {
+      <div class="stack">
+        <span class="label">{{ item.label }}</span>
+        <span class="value num">{{ item.value }}</span>
+      </div>
     }
-  } @else {
-    <p class="text-sm opacity-70">O servidor ainda não gravou estatísticas deste player.</p>
+  </div>
+  <div class="more">
+    <button
+      class="btn btn-ghost"
+      type="button"
+      [attr.aria-expanded]="showAll()"
+      (click)="showAll.set(!showAll())"
+    >
+      {{
+        showAll() ? 'Ocultar demais estatísticas' : 'Ver todas as ' + all().length + ' estatísticas'
+      }}
+      <tui-icon [icon]="showAll() ? '@tui.chevron-up' : '@tui.chevron-down'" />
+    </button>
+    <span class="hint">{{ age() }}</span>
+  </div>
+  @if (showAll()) {
+    <div class="all">
+      @for (item of all(); track item.key) {
+        <div>
+          <span class="key">{{ item.key }}</span
+          ><span class="num">{{ item.value }}</span>
+        </div>
+      }
+    </div>
   }
-</section>
+}

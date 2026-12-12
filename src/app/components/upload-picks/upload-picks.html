@@ -1,0 +1,54 @@
+<div class="head">
+  <span class="title"
+    >Seleção <span class="note">{{ summary() }}</span></span
+  >
+  <button
+    class="btn btn-ghost row-action"
+    type="button"
+    [disabled]="uploading()"
+    (click)="clear.emit()"
+  >
+    Limpar seleção
+  </button>
+  <button class="btn btn-primary" type="button" [disabled]="sendDisabled()" (click)="send.emit()">
+    <tui-icon
+      [icon]="uploading() ? '@tui.loader-circle' : '@tui.upload'"
+      [class.spin]="uploading()"
+    />{{ sendLabel() }}
+  </button>
+</div>
+@for (row of rows(); track row.pick.id) {
+  <div class="pick" [attr.data-state]="row.state">
+    <tui-icon class="state" [icon]="row.icon" [class.spin]="row.state === 'uploading'" />
+    <div class="stack">
+      <span class="name">{{ row.pick.name }}</span>
+      <span class="why">{{ row.note }}</span>
+      @if (row.state === 'uploading') {
+        <div class="bar"><div [style.width]="row.pick.progress + '%'"></div></div>
+      }
+    </div>
+    <span class="size">{{ row.size }}</span>
+    <div class="actions">
+      @if (row.state === 'conflict') {
+        <button
+          class="btn btn-ghost row-action"
+          type="button"
+          [disabled]="uploading()"
+          (click)="replace.emit(row.pick)"
+        >
+          Substituir existente
+        </button>
+      }
+      <button
+        class="btn btn-ghost btn-icon small remove"
+        type="button"
+        title="Tirar da seleção"
+        aria-label="Tirar da seleção"
+        [disabled]="row.state === 'uploading'"
+        (click)="remove.emit(row.pick.id)"
+      >
+        <tui-icon icon="@tui.x" />
+      </button>
+    </div>
+  </div>
+}

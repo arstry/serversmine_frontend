@@ -1,0 +1,81 @@
+<app-online-card
+  [state]="state()"
+  [online]="online.value()"
+  [loading]="online.loading()"
+  [error]="online.error()"
+  [readAt]="online.readAt()"
+  (refresh)="online.refresh()"
+/>
+
+<div class="players">
+  <div class="toolbar">
+    <app-segmented
+      label="Lista de players"
+      [options]="views()"
+      [value]="view()"
+      (picked)="view.set($event)"
+    />
+    @if (age()) {
+      <span class="note age"><tui-icon icon="@tui.history" />{{ age() }}</span>
+    }
+  </div>
+
+  @if (players.isLoading() && !players.hasValue()) {
+    <app-loading text="Lendo os arquivos de players…" />
+  }
+  @if (failure(); as failure) {
+    <app-error-box
+      title="Não foi possível ler os players"
+      [detail]="failure"
+      [retryable]="true"
+      (retry)="players.reload()"
+    />
+  }
+
+  @if (players.hasValue()) {
+    @if (view() === 'history') {
+      @if (players.value().length === 0) {
+        <app-empty-state
+          icon="@tui.users"
+          title="Ninguém entrou neste servidor ainda"
+          text="Quem entrar aparece aqui, com UUID, último acesso e estatísticas."
+        />
+      } @else {
+        <div class="filters">
+          <div class="search">
+            <tui-icon icon="@tui.search" />
+            <input
+              class="input"
+              type="search"
+              placeholder="Buscar por nome"
+              aria-label="Buscar player por nome"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+            />
+          </div>
+          <div class="sort">
+            Ordenar
+            <app-segmented
+              class="small"
+              label="Ordenar por"
+              [options]="sorts"
+              [value]="sort()"
+              (picked)="sort.set($event)"
+            />
+          </div>
+        </div>
+        <app-player-table
+          [server]="name()"
+          [players]="shown()"
+          [online]="onlineNames()"
+          [(open)]="open"
+        />
+        @if (shown().length === 0) {
+          <span class="muted none">Nenhum player com esse nome.</span>
+        }
+      }
+    } @else {
+      <app-player-list [columns]="table().columns" [rows]="table().rows" [empty]="table().empty" />
+    }
+  }
+</div>

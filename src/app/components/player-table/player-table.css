@@ -1,0 +1,56 @@
+table {
+  min-width: 680px;
+}
+.last {
+  width: 150px;
+}
+.time {
+  width: 120px;
+}
+.toggle {
+  width: 44px;
+}
+tr.player {
+  cursor: pointer;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.presence {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+.presence.on {
+  background: var(--color-accent);
+}
+.name {
+  font-size: 14px;
+}
+.badge {
+  gap: 4px;
+  padding: 1px 7px;
+  font-size: 10px;
+}
+.badge tui-icon {
+  font-size: 10px;
+}
+.uuid {
+  font-size: 12px;
+  color: var(--color-neutral-400);
+  overflow-wrap: anywhere;
+}
+.when {
+  font-size: 13px;
+  white-space: nowrap;
+}
+tr.details {
+  cursor: default;
+}
+tr.details > td {
+  padding: 4px 6px 16px;
+}

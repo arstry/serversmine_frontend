@@ -1,0 +1,45 @@
+@if (confirm.current(); as request) {
+  <div class="dialog-backdrop" (click)="confirm.cancel()">
+    <div
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="request.title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-title">{{ request.title }}</div>
+      <div class="dialog-body">{{ request.body }}</div>
+      @if (request.from) {
+        <div class="swap">
+          <span class="label">Atual</span><span class="mono">{{ request.from }}</span>
+          <span class="label">Novo</span><span class="mono to">{{ request.to }}</span>
+        </div>
+      }
+      @if (request.note) {
+        <div class="note-line"><tui-icon icon="@tui.info" />{{ request.note }}</div>
+      }
+      <div class="dialog-actions">
+        <button
+          class="btn btn-secondary"
+          type="button"
+          [disabled]="confirm.busy()"
+          (click)="confirm.cancel()"
+        >
+          Cancelar
+        </button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          [disabled]="confirm.busy()"
+          (click)="confirm.accept()"
+        >
+          <tui-icon
+            [icon]="confirm.busy() ? '@tui.loader-circle' : '@tui.check'"
+            [class.spin]="confirm.busy()"
+          />
+          {{ request.confirmLabel }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

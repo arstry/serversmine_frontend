@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.not-found {
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 32px;
+}
+.not-found > tui-icon {
+  font-size: 32px;
+  color: var(--color-accent);
+}
+.not-found h1 {
+  font-size: 30px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.not-found p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-neutral-300);
+}
+.not-found code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-900);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.links .btn {
+  text-decoration: none;
+}
+.failure {
+  max-width: 640px;
+}
+app-loading {
+  padding-top: 24px;
+}

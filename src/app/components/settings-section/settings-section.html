@@ -1,0 +1,138 @@
+<div class="head">
+  <div class="stack about">
+    <div class="names">
+      <span class="mono title">{{ title() }}</span>
+      <span class="note">{{ fullSubtitle() }}</span>
+    </div>
+    <span class="when"><tui-icon icon="@tui.history" />{{ when() }}</span>
+  </div>
+  @if (pending()) {
+    <div class="actions">
+      <span class="tag tag-accent">{{
+        pending() === 1 ? '1 alteração não salva' : pending() + ' alterações não salvas'
+      }}</span>
+      <button class="btn btn-secondary" type="button" [disabled]="saving()" (click)="discard()">
+        Descartar
+      </button>
+      <button class="btn btn-primary" type="button" [disabled]="saving()" (click)="submit()">
+        <tui-icon
+          [icon]="saving() ? '@tui.loader-circle' : '@tui.save'"
+          [class.spin]="saving()"
+        />{{ saving() ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  }
+</div>
+
+<div class="body">
+  @if (loading() && !ready()) {
+    <app-loading text="Carregando…" />
+  }
+  @if (failure(); as failure) {
+    <app-error-box
+      [title]="'Não foi possível carregar ' + title()"
+      [detail]="failure"
+      [retryable]="true"
+      [inline]="true"
+      (retry)="retry.emit()"
+    />
+  }
+  @if (saveError(); as error) {
+    <div class="refused" role="alert">
+      <tui-icon icon="@tui.circle-alert" />
+      <div class="stack">
+        <span>O backend recusou a alteração</span><span class="mono">{{ error }}</span>
+      </div>
+    </div>
+  }
+  @if (canFilter() && ready()) {
+    <div class="search filter">
+      <tui-icon icon="@tui.search" />
+      <input
+        class="input"
+        type="search"
+        placeholder="Filtrar chaves"
+        aria-label="Filtrar chaves"
+        [value]="filter()"
+        (input)="filter.set($any($event.target).value)"
+      />
+    </div>
+  }
+
+  <div class="rows">
+    @for (row of rows(); track row.name) {
+      <div class="row">
+        <div class="key">
+          <span class="dot" [class.off]="!row.changed"></span>
+          <span class="mono name" [class.changed]="row.changed">{{ row.name }}</span>
+          @if (row.isNew) {
+            <span class="tag tag-accent small-tag">nova</span>
+          }
+        </div>
+        <input
+          class="input mono"
+          placeholder="(vazio)"
+          spellcheck="false"
+          [class.changed]="row.changed"
+          [attr.aria-label]="row.name"
+          [title]="row.value"
+          [value]="row.value"
+          (input)="change(row, $any($event.target).value)"
+        />
+        <div>
+          @if (row.changed) {
+            <button
+              class="btn btn-ghost btn-icon reset"
+              type="button"
+              [title]="row.resetTitle"
+              [attr.aria-label]="row.resetTitle"
+              (click)="undo(row)"
+            >
+              <tui-icon [icon]="row.isNew ? '@tui.x' : '@tui.undo-2'" />
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+  @if (noMatch()) {
+    <span class="muted none">Nenhuma chave corresponde ao filtro.</span>
+  }
+
+  @if (canAdd() && ready()) {
+    <div class="add">
+      <span class="eyebrow">Adicionar chave</span>
+      <div class="add-row">
+        <input
+          class="input mono"
+          placeholder="chave"
+          spellcheck="false"
+          aria-label="Nova chave"
+          [value]="newKey()"
+          (input)="newKey.set($any($event.target).value)"
+          (keydown.enter)="addKey()"
+        />
+        <input
+          class="input mono"
+          placeholder="valor"
+          spellcheck="false"
+          aria-label="Valor da nova chave"
+          [value]="newValue()"
+          (input)="newValue.set($any($event.target).value)"
+          (keydown.enter)="addKey()"
+        />
+        <button
+          class="btn btn-secondary"
+          type="button"
+          [disabled]="!newKey().trim() || !!addError()"
+          (click)="addKey()"
+        >
+          <tui-icon icon="@tui.plus" />Adicionar
+        </button>
+      </div>
+      @if (addError(); as error) {
+        <span class="add-error">{{ error }}</span>
+      }
+    </div>
+  }
+</div>
