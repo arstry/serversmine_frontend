@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -7,6 +7,7 @@ import {
   AddonList,
   Difficulty,
   DifficultyResult,
+  HostMetrics,
   OnlinePlayers,
   Player,
   PlayerStats,
@@ -85,21 +86,29 @@ export class ServersApi {
     return this.http.get<AddonList>(`${this.base}/${name}/addons`);
   }
 
-  addAddon(name: string, file: File): Observable<Addon> {
-    return this.http.post<Addon>(`${this.base}/${name}/addons`, upload(file));
+  /** Upload events, so the page can show the progress. */
+  addAddon(name: string, file: File): Observable<HttpEvent<Addon>> {
+    return this.http.post<Addon>(`${this.base}/${name}/addons`, upload(file), PROGRESS);
   }
 
-  replaceAddon(name: string, current: string, file: File): Observable<Addon> {
+  replaceAddon(name: string, current: string, file: File): Observable<HttpEvent<Addon>> {
     return this.http.put<Addon>(
       `${this.base}/${name}/addons/${encodeURIComponent(current)}`,
       upload(file),
+      PROGRESS,
     );
   }
 
   deleteAddon(name: string, file: string): Observable<AddonList> {
     return this.http.delete<AddonList>(`${this.base}/${name}/addons/${encodeURIComponent(file)}`);
   }
+
+  hostMetrics(): Observable<HostMetrics> {
+    return this.http.get<HostMetrics>('/api/host/metrics');
+  }
 }
+
+const PROGRESS = { observe: 'events', reportProgress: true } as const;
 
 function upload(file: File): FormData {
   const form = new FormData();

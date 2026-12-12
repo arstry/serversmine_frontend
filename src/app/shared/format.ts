@@ -45,8 +45,19 @@ export function distance(cm: number | null | undefined): string {
   return meters >= 1000 ? `${decimal(meters / 1000, 1)} km` : `${decimal(meters, 0)} m`;
 }
 
-export function dateTime(iso: string | null | undefined): string {
-  return iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+/**
+ * ISO-8601 instants and the server's own dates ("2026-12-06 13:00:00 -0300",
+ * as in banned-players.json) as "06/12/2026, 13:00"; anything else as is.
+ */
+export function dateTime(value: string | null | undefined): string {
+  if (!value) {
+    return '—';
+  }
+  const server = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) ([+-]\d{2})(\d{2})$/.exec(value);
+  const date = new Date(server ? `${server[1]}T${server[2]}${server[3]}:${server[4]}` : value);
+  return isNaN(date.getTime())
+    ? value
+    : date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 /** "minecraft:walk_one_cm" → "walk one cm". */
@@ -55,5 +66,49 @@ export function statName(key: string): string {
 }
 
 function decimal(value: number, digits: number): string {
-  return value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return value.toLocaleString('pt-BR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+/** A moment's time of day, e.g. "18:42:07". */
+export function clock(at: number): string {
+  return new Date(at).toLocaleTimeString('pt-BR');
+}
+
+/** Time since a start, as a stopwatch: "1:07". */
+export function elapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** A short span: "45 s", "3 min", "3 min 20 s". */
+export function span(ms: number): string {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) {
+    return `${seconds} s`;
+  }
+  const rest = seconds % 60;
+  return `${Math.floor(seconds / 60)} min${rest ? ` ${rest} s` : ''}`;
+}
+
+/** File sizes as people read them in file managers: "820 B", "1,4 MB". */
+export function fileSize(size: number): string {
+  if (size < 1024) {
+    return `${size} B`;
+  }
+  return size < 1024 * 1024
+    ? `${decimal(size / 1024, 1)} KB`
+    : `${decimal(size / 1024 / 1024, 1)} MB`;
+}
+
+/** "1 arquivo", "3 arquivos". */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Console lines without terminal colors, including the ones whose escape byte was lost. */
+export function stripAnsi(line: string): string {
+  return line.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\[(?:\d{1,3};)*\d{1,3}m/g, '');
 }

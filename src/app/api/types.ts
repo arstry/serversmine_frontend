@@ -90,3 +90,16 @@ export interface Player {
 
 /** Category (minecraft:custom...) → statistic → count. */
 export type PlayerStats = Record<string, Record<string, number>>;
+
+/** The whole machine's resource usage, whether the servers run or not. */
+export interface HostMetrics {
+  /** percent: share of all cores; cores: cores the machine has. */
+  cpu: { percent: number; cores: number };
+  /** Bytes. used is total minus available; limit is the machine's memory. */
+  memory: { used: number; limit: number; anon: number; file: number };
+  /** Processes and threads, counted together. */
+  threads: number;
+  /** Bytes since the machine booted. */
+  network: { received: number; sent: number };
+  disk: { read: number; written: number };
+}
