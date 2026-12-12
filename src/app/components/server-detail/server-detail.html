@@ -20,6 +20,8 @@
   } @else {
     <tui-tabs [(activeItemIndex)]="tab">
       <button tuiTab type="button">Geral</button>
+      <button tuiTab type="button">Recursos</button>
+      <button tuiTab type="button">Players</button>
       <button tuiTab type="button">Configuração</button>
       <button tuiTab type="button">Propriedades</button>
       <button tuiTab type="button">Logs</button>
@@ -44,12 +46,18 @@
         </section>
       }
       @case (1) {
-        <app-config-editor [name]="name()" />
+        <app-resource-usage [name]="name()" />
       }
       @case (2) {
-        <app-properties-editor [name]="name()" />
+        <app-players-panel [name]="name()" />
       }
       @case (3) {
+        <app-config-editor [name]="name()" />
+      }
+      @case (4) {
+        <app-properties-editor [name]="name()" />
+      }
+      @case (5) {
         <app-log-viewer [name]="name()" />
       }
     }

@@ -9,7 +9,9 @@ import { ConfigEditor } from '../config-editor/config-editor';
 import { DifficultyPicker } from '../difficulty-picker/difficulty-picker';
 import { LifecycleActions } from '../lifecycle-actions/lifecycle-actions';
 import { LogViewer } from '../log-viewer/log-viewer';
+import { PlayersPanel } from '../players-panel/players-panel';
 import { PropertiesEditor } from '../properties-editor/properties-editor';
+import { ResourceUsage } from '../resource-usage/resource-usage';
 import { StatusBadge } from '../status-badge/status-badge';
 
 /** One server's page; its name comes from the route (/servers/:name). */
@@ -25,7 +27,9 @@ import { StatusBadge } from '../status-badge/status-badge';
     DifficultyPicker,
     LifecycleActions,
     LogViewer,
+    PlayersPanel,
     PropertiesEditor,
+    ResourceUsage,
     StatusBadge,
   ],
   templateUrl: './server-detail.html',

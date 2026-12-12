@@ -1,0 +1,67 @@
+<section class="flex flex-col gap-3">
+  <header tuiHeader="body-l">
+    <h3 tuiTitle>
+      Já entraram
+      <span tuiSubtitle>Dos arquivos do servidor, que ele grava de tempos em tempos: podem estar alguns minutos atrasados</span>
+    </h3>
+    <div tuiAccessories>
+      <button tuiButton size="s" appearance="flat" type="button" iconStart="@tui.refresh-cw"
+              [loading]="players.isLoading()" (click)="players.reload()">
+        Atualizar
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-wrap items-end gap-3">
+    <tui-textfield class="grow">
+      <label tuiLabel for="player-search">Buscar por nome</label>
+      <input tuiInput id="player-search" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </tui-textfield>
+    <tui-segmented size="s" [activeItemIndex]="order()" (activeItemIndexChange)="order.set($event)">
+      @for (option of orders; track option.value) {
+        <button type="button">{{ option.label }}</button>
+      }
+    </tui-segmented>
+  </div>
+
+  @if (players.error(); as error) {
+    <p class="text-sm">Não foi possível ler os players: {{ errorMessage(error) }}</p>
+  }
+
+  <tui-loader [loading]="players.isLoading() && !players.value()">
+    @if (players.value()?.length === 0) {
+      <p class="text-sm opacity-70">Ninguém entrou neste servidor ainda.</p>
+    } @else if (players.value() && !shown().length) {
+      <p class="text-sm opacity-70">Nenhum player com esse nome.</p>
+    }
+
+    <ul class="flex flex-col divide-y">
+      @for (player of shown(); track player.uuid) {
+        <li class="flex flex-col gap-3 py-3">
+          <button type="button" class="flex flex-wrap items-center gap-2 text-left" (click)="toggle(player)">
+            <span class="font-semibold">{{ player.name ?? player.uuid }}</span>
+            @if (isOnline(player)) {
+              <span tuiBadge size="s" appearance="positive">Online</span>
+            }
+            @if (player.opLevel != null) {
+              <span tuiBadge size="s" appearance="info">Operador nível {{ player.opLevel }}</span>
+            }
+            @if (player.whitelisted) {
+              <span tuiBadge size="s" appearance="neutral">Whitelist</span>
+            }
+            @if (player.ban) {
+              <span tuiBadge size="s" appearance="negative">Banido</span>
+            }
+            <span class="ml-auto text-sm opacity-70">
+              {{ player.highlights ? duration(player.highlights.playTimeSeconds) + ' de jogo · ' : '' }}último acesso
+              {{ dateTime(player.lastSeen) }}
+            </span>
+          </button>
+          @if (open() === player.uuid) {
+            <app-player-stats [name]="name()" [player]="player" />
+          }
+        </li>
+      }
+    </ul>
+  </tui-loader>
+</section>
