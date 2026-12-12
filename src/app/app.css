@@ -9,14 +9,22 @@
   color: var(--color-text);
   font-family: var(--font-body);
 }
+/* The sidebar takes up to a fifth of the width, never all the space main leaves */
 aside {
-  flex: 1 1 220px;
+  flex: 0 0 clamp(200px, 20%, 300px);
   min-width: 0;
   padding: 22px 14px;
 }
 main {
-  flex: 999 1 560px;
+  flex: 1 1 560px;
   min-width: 0;
   max-width: 1140px;
   padding: 26px 28px 72px;
+}
+
+/* Narrow screens: the sidebar stacks above the page, full width */
+@media (max-width: 780px) {
+  aside {
+    flex-basis: 100%;
+  }
 }
