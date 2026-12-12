@@ -13,8 +13,7 @@ import { Sparkline } from '../sparkline/sparkline';
       <span class="eyebrow">Memória</span><span class="hint">{{ peak() }}</span>
     </div>
     <div class="value">
-      <span class="big">{{ used() }}</span
-      ><span class="muted">de {{ limit() }}</span>
+      <span class="big">{{ used() }}</span><span class="muted">de {{ limit() }}</span>
     </div>
     <div class="usage">
       <div class="bar"><div [style.width]="share() + '%'"></div></div>

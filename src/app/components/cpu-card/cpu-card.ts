@@ -12,8 +12,7 @@ import { Sparkline } from '../sparkline/sparkline';
       <span class="eyebrow">CPU</span><span class="hint">{{ peak() }}</span>
     </div>
     <div class="value">
-      <span class="big">{{ value() }}</span
-      ><span class="muted">do total</span>
+      <span class="big">{{ value() }}</span><span class="muted">do total</span>
     </div>
     <span class="detail">≈ {{ coresInUse() }} de {{ cpu().cores }} núcleos em uso</span>
     <app-sparkline [values]="history()" [max]="scale()" />

@@ -5,6 +5,7 @@ import {
   Action,
   Addon,
   AddonList,
+  Backup,
   Difficulty,
   DifficultyResult,
   HostMetrics,
@@ -101,6 +102,26 @@ export class ServersApi {
 
   deleteAddon(name: string, file: string): Observable<AddonList> {
     return this.http.delete<AddonList>(`${this.base}/${name}/addons/${encodeURIComponent(file)}`);
+  }
+
+  backups(name: string): Observable<Backup[]> {
+    return this.http.get<Backup[]>(`${this.base}/${name}/backups`);
+  }
+
+  createBackup(name: string): Observable<Backup> {
+    return this.http.post<Backup>(`${this.base}/${name}/backups`, null);
+  }
+
+  restoreBackup(name: string, file: string): Observable<Backup> {
+    return this.http.post<Backup>(
+      `${this.base}/${name}/backups/${encodeURIComponent(file)}/restore`,
+      null,
+    );
+  }
+
+  /** Where the browser downloads a backup from: a plain link, so large files stream to disk. */
+  backupUrl(name: string, file: string): string {
+    return `${this.base}/${name}/backups/${encodeURIComponent(file)}`;
   }
 
   hostMetrics(): Observable<HostMetrics> {

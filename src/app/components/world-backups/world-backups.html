@@ -1,0 +1,89 @@
+<div class="head">
+  <div class="stack">
+    <span class="eyebrow">Backups do mundo</span>
+    <span class="mono hint">{{ volume() }}</span>
+  </div>
+  <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="create()">
+    <tui-icon
+      [icon]="creating() ? '@tui.loader-circle' : '@tui.archive'"
+      [class.spin]="creating()"
+    />
+    {{ creating() ? 'Fazendo backup…' : 'Fazer backup' }}
+  </button>
+</div>
+<span class="line-note"><tui-icon icon="@tui.info" />{{ note() }}</span>
+
+@if (backups.isLoading() && !backups.hasValue()) {
+  <app-loading text="Lendo os backups…" />
+}
+@if (failure(); as failure) {
+  <app-error-box
+    title="Não foi possível listar os backups"
+    [detail]="failure"
+    [retryable]="true"
+    [inline]="true"
+    (retry)="backups.reload()"
+  />
+}
+@if (backups.hasValue()) {
+  @if (rows().length === 0) {
+    <app-empty-state
+      icon="@tui.archive"
+      title="Nenhum backup ainda"
+      text="Use “Fazer backup” para guardar a primeira versão do mundo."
+    />
+  } @else {
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Versão</th>
+            <th class="size">Tamanho</th>
+            <th class="date">Criado em</th>
+            <th class="actions-col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.name) {
+            <tr>
+              <td>
+                <div class="version">
+                  <span class="mono">{{ row.name }}</span>
+                  @if (row.fresh) {
+                    <span class="tag tag-accent">novo</span>
+                  }
+                </div>
+              </td>
+              <td class="soft num">{{ row.size }}</td>
+              <td class="soft">{{ row.created }}</td>
+              <td>
+                <div class="actions">
+                  <a class="btn btn-ghost row-action" [href]="row.url" download
+                    ><tui-icon icon="@tui.download" />Baixar</a
+                  >
+                  <button
+                    class="btn btn-ghost row-action"
+                    type="button"
+                    [disabled]="busy() || running()"
+                    [title]="
+                      running()
+                        ? 'Pare o servidor para restaurar'
+                        : 'Trocar o mundo atual por esta versão'
+                    "
+                    (click)="askRestore(row.name)"
+                  >
+                    <tui-icon
+                      [icon]="restoring() === row.name ? '@tui.loader-circle' : '@tui.history'"
+                      [class.spin]="restoring() === row.name"
+                    />
+                    Restaurar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

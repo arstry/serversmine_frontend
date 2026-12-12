@@ -13,6 +13,7 @@ import { OnlineCard } from '../online-card/online-card';
 import { ListCell, PlayerList } from '../player-list/player-list';
 import { PlayerTable } from '../player-table/player-table';
 import { Segmented, SegmentedOption } from '../segmented/segmented';
+import { WorldBackups } from '../world-backups/world-backups';
 import { current } from '../../shared/resource';
 
 type View = 'history' | 'ops' | 'whitelist' | 'bans';
@@ -27,10 +28,20 @@ const SORTS: SegmentedOption<Sort>[] = [
 const nameOf = (player: Player) => player.name ?? player.uuid;
 const seen = (player: Player) => (player.lastSeen ? Date.parse(player.lastSeen) : -1);
 
-/** Who is online now (while running) and everyone the server's files know. */
+/** Who is online now (while running), the world's backups, and everyone the server's files know. */
 @Component({
   selector: 'app-players-tab',
-  imports: [TuiIcon, EmptyState, ErrorBox, Loading, OnlineCard, PlayerList, PlayerTable, Segmented],
+  imports: [
+    TuiIcon,
+    EmptyState,
+    ErrorBox,
+    Loading,
+    OnlineCard,
+    PlayerList,
+    PlayerTable,
+    Segmented,
+    WorldBackups,
+  ],
   templateUrl: './players-tab.html',
   styleUrl: './players-tab.css',
 })

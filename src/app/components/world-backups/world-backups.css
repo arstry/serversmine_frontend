@@ -1,0 +1,45 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+table {
+  min-width: 560px;
+}
+.size {
+  width: 110px;
+}
+.date {
+  width: 150px;
+}
+.actions-col {
+  width: 220px;
+}
+.version {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.version .tag {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+.soft {
+  font-size: 13px;
+  color: var(--color-neutral-300);
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+.actions a {
+  text-decoration: none;
+}
+app-loading {
+  padding: 0;
+}

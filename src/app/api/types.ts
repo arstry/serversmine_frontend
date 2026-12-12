@@ -103,3 +103,12 @@ export interface HostMetrics {
   network: { received: number; sent: number };
   disk: { read: number; written: number };
 }
+
+/** One version of a server's world, a zip in its backup volume. */
+export interface Backup {
+  /** world-<date>_<time>.zip, in UTC: names sort by age. */
+  name: string;
+  size: number;
+  /** ISO-8601 instant. */
+  created: string;
+}
