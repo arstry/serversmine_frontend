@@ -1,0 +1,7 @@
+@if (ready()) {
+  <tui-segmented size="s" [activeItemIndex]="index()" (activeItemIndexChange)="choose($event)">
+    @for (level of levels; track level.value) {
+      <button type="button">{{ level.label }}</button>
+    }
+  </tui-segmented>
+}

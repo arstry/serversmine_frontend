@@ -1,0 +1,20 @@
+<tui-loader [loading]="config.isLoading()" [overlay]="true">
+  @if (config.value(); as value) {
+    <div class="grid gap-8 lg:grid-cols-2">
+      <app-key-value-editor
+        heading="Build"
+        hint="Argumentos da imagem: valem no próximo rebuild"
+        [values]="value.build"
+        [saving]="saving() === 'build'"
+        (save)="save('build', $event)"
+      />
+      <app-key-value-editor
+        heading="Ambiente"
+        hint="Container e portas: valem no próximo start"
+        [values]="value.env"
+        [saving]="saving() === 'env'"
+        (save)="save('env', $event)"
+      />
+    </div>
+  }
+</tui-loader>
