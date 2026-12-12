@@ -7,8 +7,12 @@ import {
   AddonList,
   Difficulty,
   DifficultyResult,
+  OnlinePlayers,
+  Player,
+  PlayerStats,
   PropertiesFile,
   ServerConfig,
+  ServerMetrics,
   ServerStatus,
 } from './types';
 
@@ -59,6 +63,22 @@ export class ServersApi {
 
   difficulty(name: string, difficulty: Difficulty): Observable<DifficultyResult> {
     return this.http.put<DifficultyResult>(`${this.base}/${name}/difficulty`, { difficulty });
+  }
+
+  metrics(name: string): Observable<ServerMetrics> {
+    return this.http.get<ServerMetrics>(`${this.base}/${name}/metrics`);
+  }
+
+  players(name: string): Observable<Player[]> {
+    return this.http.get<Player[]>(`${this.base}/${name}/players`);
+  }
+
+  onlinePlayers(name: string): Observable<OnlinePlayers> {
+    return this.http.get<OnlinePlayers>(`${this.base}/${name}/players/online`);
+  }
+
+  playerStats(name: string, uuid: string): Observable<PlayerStats> {
+    return this.http.get<PlayerStats>(`${this.base}/${name}/players/${uuid}/stats`);
   }
 
   addons(name: string): Observable<AddonList> {

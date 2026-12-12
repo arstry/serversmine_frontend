@@ -36,3 +36,57 @@ export interface AddonList {
   folder: string;
   files: Addon[];
 }
+
+/** A server's resource usage; all but running is null when it is not running. */
+export interface ServerMetrics {
+  running: boolean;
+  /** percent: share of the whole machine; cores: cores the server can use. */
+  cpu: { percent: number; cores: number } | null;
+  /** Bytes. used excludes the cache the kernel may drop; limit is the machine's when unset. */
+  memory: { used: number; limit: number; anon: number; file: number } | null;
+  /** Processes and threads, counted together. */
+  threads: number | null;
+  /** Bytes since the container started. */
+  network: { received: number; sent: number } | null;
+  disk: { read: number; written: number } | null;
+}
+
+export interface OnlinePlayers {
+  /** False when the server is not running. */
+  running: boolean;
+  online: number;
+  max: number;
+  names: string[];
+}
+
+export interface PlayerHighlights {
+  playTimeSeconds: number;
+  deaths: number;
+  mobKills: number;
+  playerKills: number;
+  distanceCm: number;
+  blocksMined: number;
+  itemsCrafted: number;
+}
+
+export interface PlayerBan {
+  reason: string | null;
+  source: string | null;
+  created: string | null;
+  /** A date, or "forever". */
+  expires: string | null;
+}
+
+export interface Player {
+  uuid: string;
+  name: string | null;
+  /** ISO-8601 instant, or null when the server never saved the player. */
+  lastSeen: string | null;
+  highlights: PlayerHighlights | null;
+  opLevel: number | null;
+  whitelisted: boolean;
+  ban: PlayerBan | null;
+}
+
+/** Category (minecraft:custom...) → statistic → count. */
+export type PlayerStats = Record<string, Record<string, number>>;
