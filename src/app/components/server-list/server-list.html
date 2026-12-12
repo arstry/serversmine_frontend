@@ -27,6 +27,7 @@
               <app-status-badge [state]="server.state" />
             </div>
           </header>
+          <app-resource-summary [name]="server.name" [running]="server.state === 'running'" />
           <app-lifecycle-actions
             [name]="server.name"
             [running]="server.state === 'running'"

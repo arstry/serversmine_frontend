@@ -6,12 +6,13 @@ import { TuiCardLarge, TuiHeader } from '@taiga-ui/layout';
 import { errorMessage, ServersApi } from '../../api/servers-api';
 import { ServerStatus } from '../../api/types';
 import { LifecycleActions } from '../lifecycle-actions/lifecycle-actions';
+import { ResourceSummary } from '../resource-summary/resource-summary';
 import { StatusBadge } from '../status-badge/status-badge';
 
 /** Home page: one card per server with its state and lifecycle buttons. */
 @Component({
   selector: 'app-server-list',
-  imports: [RouterLink, TuiButton, TuiLoader, TuiTitle, TuiCardLarge, TuiHeader, LifecycleActions, StatusBadge],
+  imports: [RouterLink, TuiButton, TuiLoader, TuiTitle, TuiCardLarge, TuiHeader, LifecycleActions, ResourceSummary, StatusBadge],
   templateUrl: './server-list.html',
 })
 export class ServerList {

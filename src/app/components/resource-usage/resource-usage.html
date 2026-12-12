@@ -1,0 +1,59 @@
+<section class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="grow text-sm opacity-70">
+      {{ paused() ? 'Atualização pausada' : 'Atualiza a cada ' + period + ' segundos' }}
+    </span>
+    <button tuiButton size="s" appearance="flat" type="button"
+            [iconStart]="paused() ? '@tui.play' : '@tui.pause'" (click)="paused.set(!paused())">
+      {{ paused() ? 'Retomar' : 'Pausar' }}
+    </button>
+    <button tuiButton size="s" appearance="flat" type="button" iconStart="@tui.refresh-cw"
+            [loading]="metrics.loading()" (click)="metrics.refresh()">
+      Atualizar
+    </button>
+  </div>
+
+  @if (metrics.error(); as error) {
+    <p class="text-sm">Não foi possível ler as métricas: {{ errorMessage(error) }}</p>
+  }
+
+  @if (metrics.value(); as current) {
+    @if (!current.running) {
+      <p>O servidor não está rodando, então não há consumo de recursos para mostrar.</p>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <app-metric-tile label="CPU" [value]="percent(current.cpu?.percent)"
+                         [hint]="'da máquina, ' + current.cpu?.cores + ' núcleos disponíveis'">
+          <progress tuiProgressBar size="s" [value]="current.cpu?.percent ?? 0" [max]="100"></progress>
+        </app-metric-tile>
+
+        <app-metric-tile label="Memória" [value]="bytes(current.memory?.used)"
+                         [hint]="'de ' + bytes(current.memory?.limit)">
+          <progress tuiProgressBar size="s" [value]="current.memory?.used ?? 0" [max]="current.memory?.limit ?? 1"></progress>
+          <button tuiButton size="xs" appearance="flat" type="button" class="self-start"
+                  [iconStart]="details() ? '@tui.chevron-up' : '@tui.chevron-down'" (click)="details.set(!details())">
+            Composição
+          </button>
+          @if (details()) {
+            <dl class="grid grid-cols-2 gap-1 text-sm">
+              <dt class="opacity-70">Processo</dt>
+              <dd>{{ bytes(current.memory?.anon) }}</dd>
+              <dt class="opacity-70">Cache de arquivos</dt>
+              <dd>{{ bytes(current.memory?.file) }}</dd>
+            </dl>
+          }
+        </app-metric-tile>
+
+        <app-metric-tile label="Threads" [value]="count(current.threads)" hint="processos e threads do container" />
+
+        <app-metric-tile label="Rede" [value]="'↓ ' + bytes(current.network?.received)"
+                         [hint]="'↑ ' + bytes(current.network?.sent) + ' enviados desde o início'" />
+
+        <app-metric-tile label="Disco" [value]="'Lido ' + bytes(current.disk?.read)"
+                         [hint]="'Escrito ' + bytes(current.disk?.written) + ' desde o início'" />
+      </div>
+    }
+  } @else if (!metrics.error()) {
+    <p class="text-sm opacity-70">Lendo as métricas…</p>
+  }
+</section>
