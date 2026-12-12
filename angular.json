@@ -31,7 +31,6 @@
             ],
             "styles": [
               "node_modules/@taiga-ui/styles/taiga-ui-theme.css",
-              "node_modules/@taiga-ui/styles/taiga-ui-fonts.css",
               "src/styles.css"
             ]
           },
