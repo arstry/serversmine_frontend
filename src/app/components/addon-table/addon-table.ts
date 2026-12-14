@@ -1,9 +1,10 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { TuiIcon } from '@taiga-ui/core';
 import { Addon } from '../../api/types';
 import { dateTime, fileSize } from '../../shared/format';
+import { allPicked, toggled, toggledAll } from '../addons-tab/selection';
 
-/** The jars in the server's folder, each with Replace and Delete. */
+/** The jars in the server's folder, each with Replace and Delete, and a tick to act on many. */
 @Component({
   selector: 'app-addon-table',
   imports: [TuiIcon],
@@ -11,6 +12,17 @@ import { dateTime, fileSize } from '../../shared/format';
     <table class="table">
       <thead>
         <tr>
+          <th class="pick">
+            <input
+              type="checkbox"
+              title="Selecionar tudo"
+              aria-label="Selecionar tudo"
+              [checked]="all()"
+              [indeterminate]="some()"
+              [disabled]="disabled()"
+              (change)="selected.set(toggledAll(names(), selected()))"
+            />
+          </th>
           <th>Arquivo</th>
           <th class="size">Tamanho</th>
           <th class="date">Modificado</th>
@@ -19,7 +31,16 @@ import { dateTime, fileSize } from '../../shared/format';
       </thead>
       <tbody>
         @for (row of rows(); track row.name) {
-          <tr>
+          <tr [class.picked]="row.picked">
+            <td class="pick">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Selecionar ' + row.name"
+                [checked]="row.picked"
+                [disabled]="disabled()"
+                (change)="selected.set(toggled(selected(), row.name))"
+              />
+            </td>
             <td>
               <div class="file">
                 <tui-icon icon="@tui.file-archive" />
@@ -61,7 +82,24 @@ import { dateTime, fileSize } from '../../shared/format';
   host: { class: 'table-scroll' },
   styles: `
     table {
-      min-width: 520px;
+      min-width: 560px;
+    }
+    .pick {
+      width: 36px;
+    }
+    .pick input {
+      display: block;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--color-accent);
+      cursor: pointer;
+    }
+    .pick input:disabled {
+      cursor: default;
+    }
+    tr.picked td {
+      background: color-mix(in srgb, var(--color-accent) 8%, transparent);
     }
     .size {
       width: 96px;
@@ -109,8 +147,16 @@ export class AddonTable {
   /** Names sent in this visit, marked "novo". */
   readonly fresh = input.required<string[]>();
   readonly disabled = input(false);
+  /** Names ticked, kept by the tab so it can act on them. */
+  readonly selected = model<string[]>([]);
   readonly replace = output<string>();
   readonly delete = output<string>();
+
+  protected readonly toggled = toggled;
+  protected readonly toggledAll = toggledAll;
+  protected readonly names = computed(() => this.files().map((file) => file.name));
+  protected readonly all = computed(() => allPicked(this.names(), this.selected()));
+  protected readonly some = computed(() => !this.all() && this.selected().length > 0);
 
   protected readonly rows = computed(() =>
     this.files().map((file) => ({
@@ -118,6 +164,7 @@ export class AddonTable {
       size: fileSize(file.size),
       modified: dateTime(file.modified),
       fresh: this.fresh().includes(file.name),
+      picked: this.selected().includes(file.name),
     })),
   );
 }

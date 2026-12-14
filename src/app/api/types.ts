@@ -23,12 +23,21 @@ export type Action = 'start' | 'stop' | 'restart' | 'rebuild';
 export type PropertiesFile = 'server' | 'world';
 export type Difficulty = 'peaceful' | 'easy' | 'normal' | 'hard';
 
-/** A plugin (Paper) or mod (Fabric) file in the server's data volume. */
+/** A plugin (Paper) or mod (Fabric, Forge) file in the server's data volume. */
 export interface Addon {
   name: string;
   size: number;
   /** ISO-8601 instant. */
   modified: string;
+}
+
+/** A folder of the data volume the panel may send whole (configs, scripts). */
+export interface Folder {
+  name: string;
+  /** Regular files in it, at any depth. */
+  files: number;
+  /** Their total size in bytes. */
+  size: number;
 }
 
 export interface AddonList {

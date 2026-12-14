@@ -1,0 +1,39 @@
+:host {
+  gap: 8px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.folder {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 13px;
+}
+.folder > tui-icon {
+  color: var(--color-neutral-500);
+}
+.sending {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-accent-300);
+}
+.bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-neutral-800);
+  overflow: hidden;
+}
+.bar > div {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.15s;
+}
