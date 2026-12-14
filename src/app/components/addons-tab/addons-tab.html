@@ -38,10 +38,37 @@
       text="Envie arquivos .jar pela área acima."
     />
   } @else {
+    <div class="toolbar selection">
+      <button
+        class="btn btn-ghost row-action"
+        type="button"
+        [disabled]="busy()"
+        (click)="toggleAll()"
+      >
+        <tui-icon [icon]="allSelected() ? '@tui.square' : '@tui.square-check'" />{{
+          allSelected() ? 'Desmarcar tudo' : 'Selecionar tudo'
+        }}
+      </button>
+      @if (selected().length) {
+        <span class="count">{{ selected().length }} de {{ files().length }} selecionados</span>
+        <button
+          class="btn btn-ghost row-action delete-selected"
+          type="button"
+          [disabled]="busy()"
+          (click)="askDeleteSelected()"
+        >
+          <tui-icon
+            [icon]="deleting() ? '@tui.loader-circle' : '@tui.trash-2'"
+            [class.spin]="deleting()"
+          />{{ deleting() ? 'Excluindo…' : 'Excluir selecionados' }}
+        </button>
+      }
+    </div>
     <app-addon-table
       [files]="files()"
       [fresh]="fresh()"
-      [disabled]="uploading()"
+      [(selected)]="selected"
+      [disabled]="busy()"
       (replace)="chooseReplacement($event)"
       (delete)="askDelete($event)"
     />

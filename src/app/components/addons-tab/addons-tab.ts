@@ -25,11 +25,13 @@ import { Loading } from '../feedback/loading';
 import { addonsTitle } from '../server-tabs/server-tabs';
 import { Pick, sendable, UploadPicks } from '../upload-picks/upload-picks';
 import { ACCEPT, rejection } from './accepted-files';
+import { allPicked, stillThere, toggledAll } from './selection';
 import { current } from '../../shared/resource';
 
 /**
- * The server's plugins (Paper) or mods (Fabric): send new jars, replace or
- * delete the ones there. The type check happens here, before anything is sent.
+ * The server's plugins (Paper) or mods (Fabric, Forge): send new jars, replace
+ * or delete the ones there, one by one or ticked together. The type check
+ * happens here, before anything is sent.
  */
 @Component({
   selector: 'app-addons-tab',
@@ -62,12 +64,25 @@ export class AddonsTab {
     computation: () => [],
   });
   protected readonly uploading = signal(false);
+  protected readonly deleting = signal(false);
 
   protected readonly folder = computed(() => current(this.addons)?.folder ?? '');
   protected readonly title = computed(() => addonsTitle(current(this.addons)?.folder));
   protected readonly files = computed(() =>
     [...(current(this.addons)?.files ?? [])].sort((a, b) =>
       a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }),
+    ),
+  );
+  /** Ticked names; a reload keeps only the ones still in the folder. */
+  protected readonly selected = linkedSignal<string[], string[]>({
+    source: computed(() => this.files().map((file) => file.name)),
+    computation: (names, previous) => stillThere(previous?.value ?? [], names),
+  });
+  protected readonly busy = computed(() => this.uploading() || this.deleting());
+  protected readonly allSelected = computed(() =>
+    allPicked(
+      this.files().map((file) => file.name),
+      this.selected(),
     ),
   );
   protected readonly folderLabel = computed(() =>
@@ -187,6 +202,57 @@ export class AddonsTab {
       return;
     }
     this.askReplace(current, file, null);
+  }
+
+  protected toggleAll(): void {
+    this.selected.set(
+      toggledAll(
+        this.files().map((file) => file.name),
+        this.selected(),
+      ),
+    );
+  }
+
+  /** One request per file, so one failure does not stop the others. */
+  protected askDeleteSelected(): void {
+    const name = this.name();
+    const files = this.selected();
+    if (!files.length || this.busy()) {
+      return;
+    }
+    const count = plural(files.length, 'arquivo', 'arquivos');
+    this.confirm.ask({
+      title: `Excluir ${count}?`,
+      body: `${files.length === 1 ? 'O arquivo selecionado será removido' : `Os ${count} selecionados serão removidos`} de ${this.folder()}/. A mudança vale no próximo início do servidor.`,
+      confirmLabel: `Excluir ${count}`,
+      closeFirst: true,
+      run: async () => {
+        this.deleting.set(true);
+        const failed: string[] = [];
+        for (const file of files) {
+          try {
+            await lastValueFrom(this.api.deleteAddon(name, file));
+          } catch {
+            failed.push(file);
+          }
+        }
+        this.deleting.set(false);
+        this.addons.reload();
+        const removed = files.length - failed.length;
+        if (removed) {
+          this.toasts.ok(
+            plural(removed, 'arquivo excluído', 'arquivos excluídos'),
+            'Vale no próximo início do servidor.',
+          );
+        }
+        if (failed.length) {
+          this.toasts.error(
+            plural(failed.length, 'exclusão falhou', 'exclusões falharam'),
+            `Continuam na pasta: ${failed.join(', ')}.`,
+          );
+        }
+      },
+    });
   }
 
   protected askDelete(file: string): void {
