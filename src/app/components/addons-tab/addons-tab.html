@@ -74,4 +74,7 @@
     />
   }
 }
+@if (folder()) {
+  <app-folder-uploads [name]="name()" [addonsFolder]="folder()" (addonsChanged)="addons.reload()" />
+}
 <input #replacer type="file" hidden [accept]="accept" (change)="replacementChosen($event)" />

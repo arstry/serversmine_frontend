@@ -8,6 +8,7 @@ import {
   Backup,
   Difficulty,
   DifficultyResult,
+  Folder,
   HostMetrics,
   OnlinePlayers,
   Player,
@@ -96,6 +97,28 @@ export class ServersApi {
     return this.http.put<Addon>(
       `${this.base}/${name}/addons/${encodeURIComponent(current)}`,
       upload(file),
+      PROGRESS,
+    );
+  }
+
+  folders(name: string): Observable<Folder[]> {
+    return this.http.get<Folder[]>(`${this.base}/${name}/folders`);
+  }
+
+  /** Merges the files into the folder; each goes with its path inside it. */
+  sendFolder(
+    name: string,
+    folder: string,
+    items: { path: string; file: File }[],
+  ): Observable<HttpEvent<Folder>> {
+    const form = new FormData();
+    for (const item of items) {
+      form.append('file', item.file, item.file.name);
+      form.append('path', item.path);
+    }
+    return this.http.post<Folder>(
+      `${this.base}/${name}/folders/${encodeURIComponent(folder)}`,
+      form,
       PROGRESS,
     );
   }

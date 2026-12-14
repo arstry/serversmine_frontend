@@ -1,0 +1,63 @@
+<div class="head">
+  <div class="stack">
+    <span class="eyebrow">Pastas do servidor</span>
+    <span class="hint">Configurações e scripts que os mods e plugins leem ao iniciar</span>
+  </div>
+  <button
+    class="btn btn-ghost row-action"
+    type="button"
+    [disabled]="busy() || running()"
+    (click)="pick(null)"
+  >
+    <tui-icon icon="@tui.package" />Enviar server pack…
+  </button>
+</div>
+
+@if (running()) {
+  <span class="line-note"
+    ><tui-icon icon="@tui.circle-pause" />Pare o servidor para enviar pastas: os mods gravam as
+    configurações de volta ao desligar.</span
+  >
+} @else {
+  <span class="line-note"
+    ><tui-icon icon="@tui.info" />O conteúdo da pasta escolhida é mesclado: mesmo nome é
+    substituído, o resto continua.</span
+  >
+}
+
+@if (failure(); as failure) {
+  <app-error-box
+    title="Não foi possível listar as pastas"
+    [detail]="failure"
+    [retryable]="true"
+    [inline]="true"
+    (retry)="folders.reload()"
+  />
+}
+
+@if (sending(); as now) {
+  <div class="sending">
+    <span class="mono">Enviando {{ now.folder }}/ · {{ progress() }}%</span>
+    <div class="bar"><div [style.width]="progress() + '%'"></div></div>
+  </div>
+}
+
+@for (row of rows(); track row.name) {
+  <div class="folder">
+    <tui-icon icon="@tui.folder" />
+    <div class="stack">
+      <span class="mono">{{ row.name }}/</span>
+      <span class="hint">{{ row.detail }}</span>
+    </div>
+    <button
+      class="btn btn-ghost row-action"
+      type="button"
+      [disabled]="busy() || running()"
+      (click)="pick(row.name)"
+    >
+      <tui-icon icon="@tui.folder-up" />Enviar pasta…
+    </button>
+  </div>
+}
+
+<input #picker type="file" hidden multiple webkitdirectory (change)="picked($event)" />

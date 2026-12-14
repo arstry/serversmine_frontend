@@ -22,6 +22,7 @@ import { DropZone } from '../drop-zone/drop-zone';
 import { EmptyState } from '../feedback/empty-state';
 import { ErrorBox } from '../feedback/error-box';
 import { Loading } from '../feedback/loading';
+import { FolderUploads } from '../folder-uploads/folder-uploads';
 import { addonsTitle } from '../server-tabs/server-tabs';
 import { Pick, sendable, UploadPicks } from '../upload-picks/upload-picks';
 import { ACCEPT, rejection } from './accepted-files';
@@ -30,12 +31,22 @@ import { current } from '../../shared/resource';
 
 /**
  * The server's plugins (Paper) or mods (Fabric, Forge): send new jars, replace
- * or delete the ones there, one by one or ticked together. The type check
- * happens here, before anything is sent.
+ * or delete the ones there, one by one or ticked together; under them, whole
+ * folders (configs, scripts). The type check happens here, before anything is
+ * sent.
  */
 @Component({
   selector: 'app-addons-tab',
-  imports: [TuiIcon, AddonTable, DropZone, EmptyState, ErrorBox, Loading, UploadPicks],
+  imports: [
+    TuiIcon,
+    AddonTable,
+    DropZone,
+    EmptyState,
+    ErrorBox,
+    FolderUploads,
+    Loading,
+    UploadPicks,
+  ],
   templateUrl: './addons-tab.html',
   styleUrl: './addons-tab.css',
   host: { class: 'section' },
