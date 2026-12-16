@@ -28,7 +28,7 @@ export class Session {
     location.reload();
   }
 
-  /** The backend refused the token (idle too long, backend restarted). */
+  /** The backend refused the token: it restarted, which ends every login. */
   expire(): void {
     if (this.current() === null || this.ending) {
       return;
@@ -38,7 +38,7 @@ export class Session {
     this.end();
   }
 
-  /** Whether the last visit ended because the login expired; asked once. */
+  /** Whether the last visit ended because the backend dropped its login; asked once. */
   takeExpired(): boolean {
     const expired = sessionStorage.getItem(EXPIRED) !== null;
     sessionStorage.removeItem(EXPIRED);
