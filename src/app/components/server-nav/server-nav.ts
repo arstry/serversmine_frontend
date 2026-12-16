@@ -1,15 +1,17 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TuiIcon } from '@taiga-ui/core';
-import { filter, map } from 'rxjs';
+import { filter, finalize, map } from 'rxjs';
+import { AuthApi } from '../../api/auth-api';
 import { errorMessage } from '../../api/servers-api';
 import { MetricsStore } from '../../state/metrics-store';
 import { ServersStore } from '../../state/servers-store';
+import { Session } from '../../state/session';
 import { bytes, clock, elapsed, percent } from '../../shared/format';
 import { ACTIONS, BUSY_ICON, statusMeta } from '../../shared/status';
 
-/** The sidebar: the brand (home: resources) and each server with its state. */
+/** The sidebar: the brand (home: resources), each server with its state, and logout. */
 @Component({
   selector: 'app-server-nav',
   imports: [RouterLink, TuiIcon],
@@ -20,6 +22,10 @@ export class ServerNav {
   protected readonly store = inject(ServersStore);
   private readonly metrics = inject(MetricsStore);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthApi);
+  private readonly session = inject(Session);
+
+  protected readonly leaving = signal(false);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -65,4 +71,13 @@ export class ServerNav {
     const at = this.store.readAt();
     return at ? `Estado lido às ${clock(at)}` : null;
   });
+
+  /** Ends the login on the backend too; the visit ends even if that fails. */
+  protected logout(): void {
+    this.leaving.set(true);
+    this.auth
+      .logout()
+      .pipe(finalize(() => this.session.end()))
+      .subscribe({ error: () => undefined });
+  }
 }
