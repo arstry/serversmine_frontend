@@ -1,0 +1,106 @@
+<form class="panel" novalidate (submit)="submit($event)">
+  <div class="brand">
+    <tui-icon icon="@tui.box" />
+    <span>Painel Minecraft</span>
+  </div>
+
+  @if (state.isLoading() && !state.hasValue()) {
+    <app-loading text="Verificando o acesso…" />
+  }
+  @if (stateError(); as failure) {
+    <app-error-box
+      title="Não foi possível verificar o acesso"
+      [detail]="failure"
+      [retryable]="true"
+      [inline]="true"
+      (retry)="state.reload()"
+    />
+  }
+
+  @if (state.hasValue()) {
+    <div class="stack">
+      <h1>{{ setup() ? 'Definir acesso' : 'Entrar' }}</h1>
+      <span class="muted intro">
+        @if (setup()) {
+          Primeiro acesso: defina o usuário e a senha do painel. Depois de definidos, eles não mudam
+          pela interface.
+        } @else {
+          Cada visita ao painel pede um novo login.
+        }
+      </span>
+    </div>
+
+    @if (expired && !setup()) {
+      <span class="line-note"
+        ><tui-icon icon="@tui.clock" />O login anterior expirou. Entre de novo para continuar.</span
+      >
+    }
+
+    <div class="field">
+      <label for="login-username">Usuário</label>
+      <input
+        id="login-username"
+        class="input"
+        name="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+        [value]="username()"
+        (input)="username.set($any($event.target).value)"
+      />
+    </div>
+    <div class="field">
+      <label for="login-password">Senha</label>
+      <input
+        id="login-password"
+        class="input"
+        type="password"
+        name="password"
+        required
+        [attr.autocomplete]="setup() ? 'new-password' : 'current-password'"
+        [value]="password()"
+        (input)="password.set($any($event.target).value)"
+      />
+    </div>
+    @if (setup()) {
+      <div class="field">
+        <label for="login-confirm">Confirmar senha</label>
+        <input
+          id="login-confirm"
+          class="input"
+          type="password"
+          name="confirm"
+          autocomplete="new-password"
+          required
+          [value]="confirm()"
+          (input)="confirm.set($any($event.target).value)"
+        />
+      </div>
+      <span class="hint"
+        >Pelo menos 8 caracteres. A senha é guardada no disco só como hash, que não pode ser
+        revertido.</span
+      >
+    }
+
+    @if (problem(); as problem) {
+      <span class="line-note warn"><tui-icon icon="@tui.info" />{{ problem }}</span>
+    }
+    @if (locked(); as left) {
+      <app-alert
+        title="Login bloqueado por excesso de tentativas erradas"
+        [detail]="'Tente de novo em ' + left + '.'"
+      />
+    } @else if (error(); as error) {
+      <app-alert title="Não foi possível entrar" [detail]="error" />
+    }
+
+    <button class="btn btn-primary btn-block" type="submit" [disabled]="!ready()">
+      <tui-icon
+        [icon]="sending() ? '@tui.loader-circle' : setup() ? '@tui.key-round' : '@tui.log-in'"
+        [class.spin]="sending()"
+      />
+      {{ setup() ? 'Definir e entrar' : 'Entrar' }}
+    </button>
+  }
+</form>

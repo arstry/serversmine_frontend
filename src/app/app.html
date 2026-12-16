@@ -1,8 +1,13 @@
 <tui-root>
-  <div class="shell">
-    <aside><app-server-nav /></aside>
-    <main><router-outlet /></main>
-  </div>
+  <!-- Nothing of the panel (nor its polling) starts before the login -->
+  @if (session.active()) {
+    <div class="shell">
+      <aside><app-server-nav /></aside>
+      <main><router-outlet /></main>
+    </div>
+  } @else {
+    <app-login-page />
+  }
   <app-confirm-dialog />
   <app-toast-stack />
 </tui-root>
