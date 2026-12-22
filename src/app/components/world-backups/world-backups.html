@@ -58,9 +58,18 @@
               <td class="soft">{{ row.created }}</td>
               <td>
                 <div class="actions">
-                  <a class="btn btn-ghost row-action" [href]="row.url" download
-                    ><tui-icon icon="@tui.download" />Baixar</a
+                  <button
+                    class="btn btn-ghost row-action"
+                    type="button"
+                    [disabled]="downloading() === row.name"
+                    (click)="download(row.name)"
                   >
+                    <tui-icon
+                      [icon]="downloading() === row.name ? '@tui.loader-circle' : '@tui.download'"
+                      [class.spin]="downloading() === row.name"
+                    />
+                    Baixar
+                  </button>
                   <button
                     class="btn btn-ghost row-action"
                     type="button"

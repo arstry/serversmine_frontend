@@ -114,3 +114,8 @@
   color: var(--color-neutral-500);
   padding: 4px 6px;
 }
+.logout {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 13px;
+}

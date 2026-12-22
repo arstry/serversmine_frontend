@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TuiIcon } from '@taiga-ui/core';
 import { finalize, lastValueFrom } from 'rxjs';
+import { AuthApi } from '../../api/auth-api';
 import { errorMessage, ServersApi } from '../../api/servers-api';
 import { Confirm } from '../../state/confirm';
 import { ServersStore } from '../../state/servers-store';
@@ -27,6 +28,7 @@ export class WorldBackups {
   readonly name = input.required<string>();
 
   private readonly api = inject(ServersApi);
+  private readonly auth = inject(AuthApi);
   private readonly store = inject(ServersStore);
   private readonly toasts = inject(Toasts);
   private readonly confirm = inject(Confirm);
@@ -37,6 +39,7 @@ export class WorldBackups {
   });
   protected readonly creating = signal(false);
   protected readonly restoring = signal<string | null>(null);
+  protected readonly downloading = signal<string | null>(null);
   /** Made in this visit, marked "novo". */
   private readonly fresh = linkedSignal<string, string[]>({
     source: this.name,
@@ -57,7 +60,6 @@ export class WorldBackups {
       name: backup.name,
       size: bytes(backup.size),
       created: dateTime(backup.created),
-      url: this.api.backupUrl(this.name(), backup.name),
       fresh: this.fresh().includes(backup.name),
     })),
   );
@@ -86,6 +88,24 @@ export class WorldBackups {
           );
         },
         error: (error) => this.toasts.error('Falha ao fazer o backup', errorMessage(error)),
+      });
+  }
+
+  /** The browser saves it from a plain link, let in once by a fresh ticket. */
+  protected download(file: string): void {
+    const name = this.name();
+    this.downloading.set(file);
+    this.auth
+      .ticket()
+      .pipe(finalize(() => this.downloading.set(null)))
+      .subscribe({
+        next: (ticket) => {
+          const link = document.createElement('a');
+          link.href = this.api.backupUrl(name, file, ticket);
+          link.download = `${name}-${file}`;
+          link.click();
+        },
+        error: (error) => this.toasts.error('Falha ao baixar o backup', errorMessage(error)),
       });
   }
 

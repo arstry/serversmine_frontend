@@ -121,3 +121,14 @@ export interface Backup {
   /** ISO-8601 instant. */
   created: string;
 }
+
+/** What the login form sends: to define the access, or to log in. */
+export interface Credentials {
+  username: string;
+  password: string;
+}
+
+/** Whether the panel's single access exists yet. */
+export interface AuthState {
+  defined: boolean;
+}

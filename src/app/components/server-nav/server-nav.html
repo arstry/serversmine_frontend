@@ -61,3 +61,8 @@
     <span class="read-at">{{ readAt }}</span>
   }
 </div>
+
+<button class="btn btn-ghost logout" type="button" [disabled]="leaving()" (click)="logout()">
+  <tui-icon [icon]="leaving() ? '@tui.loader-circle' : '@tui.log-out'" [class.spin]="leaving()" />
+  Sair
+</button>

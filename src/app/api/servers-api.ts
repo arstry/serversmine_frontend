@@ -142,9 +142,12 @@ export class ServersApi {
     );
   }
 
-  /** Where the browser downloads a backup from: a plain link, so large files stream to disk. */
-  backupUrl(name: string, file: string): string {
-    return `${this.base}/${name}/backups/${encodeURIComponent(file)}`;
+  /**
+   * Where the browser downloads a backup from: a plain link, so large files
+   * stream to disk. A link carries no token, so it goes with a ticket.
+   */
+  backupUrl(name: string, file: string, ticket: string): string {
+    return `${this.base}/${name}/backups/${encodeURIComponent(file)}?ticket=${encodeURIComponent(ticket)}`;
   }
 
   hostMetrics(): Observable<HostMetrics> {
